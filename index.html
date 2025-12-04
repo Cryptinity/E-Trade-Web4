@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Trade Web4 | Cryptinity Ecosystem</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: '#00ff00',
+                        dark: '#050505',
+                        panel: '#0a0a0a',
+                    },
+                    fontFamily: {
+                        mono: ['Courier New', 'Courier', 'monospace'],
+                        sans: ['Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-glow': 'pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'spin-slow': 'spin 10s linear infinite',
+                        'flash-in': 'flashIn 1s ease-out forwards',
+                        'fade-out': 'fadeOut 1.5s ease-out 1.5s forwards', /* Fade after 1.5s delay */
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 1, boxShadow: '0 0 20px #00ff00' },
+                            '50%': { opacity: .8, boxShadow: '0 0 5px #00ff00' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        flashIn: {
+                            '0%': { opacity: 0 },
+                            '50%': { opacity: 1 },
+                            '100%': { opacity: 0.9 },
+                        },
+                        fadeOut: {
+                            '0%': { opacity: 1, visibility: 'visible' },
+                            '100%': { opacity: 0, visibility: 'hidden' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+            color: #e0e0e0;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* Video Background Styling */
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -20;
+        }
+
+        /* Dark Overlay to make text pop against video */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85); /* 85% opacity black */
+            z-index: -10;
+        }
+
+        /* Subtle Matrix Grid Overlay on top of video */
+        .bg-grid {
+            background-size: 50px 50px;
+            background-image: 
+                linear-gradient(to right, rgba(0, 255, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 255, 0, 0.03) 1px, transparent 1px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -5;
+            pointer-events: none;
+        }
+
+        /* Neon Text Utilities */
+        .text-neon {
+            color: #00ff00;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.7), 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+        
+        .border-neon {
+            border: 1px solid #00ff00;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3), inset 0 0 10px rgba(0, 255, 0, 0.1);
+        }
+
+        .btn-neon {
+            background: transparent;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
+        }
+
+        .btn-neon:hover {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.8);
+            transform: scale(1.02);
+        }
+
+        /* Card Hover Effect */
+        .vip-card {
+            background: rgba(0, 20, 0, 0.6);
+            backdrop-filter: blur(8px);
+            transition: all 0.3s;
+            border: 1px solid rgba(0, 255, 0, 0.2);
+        }
+        .vip-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.4);
+            background: rgba(0, 40, 0, 0.8);
+            border-color: #00ff00;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00ff00; 
+            border-radius: 4px;
+        }
+
+        /* Status Dot */
+        .status-dot {
+            height: 10px;
+            width: 10px;
+            background-color: #333;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .status-dot.connected {
+            background-color: #00ff00;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        /* Intro Screen Styling */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Intro Logo Flash Screen -->
+    <div id="intro-screen" class="animate-flash-in">
+        <div class="relative w-32 h-32 md:w-64 md:h-64 flex justify-center items-center">
+            <div class="absolute inset-0 bg-neon opacity-50 rounded-full blur-xl animate-pulse-glow"></div>
+            <!-- Large Glowing Crypto Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-24 h-24 md:w-48 md:h-48 text-neon animate-spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+        </div>
+        <div class="mt-8 text-white font-mono text-xl md:text-3xl tracking-widest">
+            CRYPTINITY WEB4... LOADING
+        </div>
+    </div>
+
+    <!-- Background Video -->
+    <video autoplay loop muted playsinline id="bg-video">
+        <source src="https://res.cloudinary.com/daa5x08se/video/upload/v1764854786/Forex_Trading_Background_Video_1080p_ty0qiz.mp4" type="video/mp4">
+        Your browser does not support HTML5 video.
+    </video>
+
+    <!-- Overlays -->
+    <div class="video-overlay"></div>
+    <div class="bg-grid"></div>
+
+    <!-- Navigation -->
+    <nav class="w-full py-6 px-4 md:px-12 flex justify-between items-center border-b border-green-900/30 bg-black/60 backdrop-blur-md sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <!-- Glowing Logo Icon (Small) -->
+            <div class="relative w-10 h-10 flex justify-center items-center">
+                <div class="absolute inset-0 bg-neon opacity-20 rounded-full blur-md animate-pulse-glow"></div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-neon animate-spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <div class="flex flex-col">
+                <span class="text-xl font-bold tracking-widest text-white font-mono">E-TRADE <span class="text-neon text-sm align-top">WEB4</span></span>
+                <span class="text-[10px] text-green-400 tracking-wider">CRYPTINITY PILLAR</span>
+            </div>
+        </div>
+
+        <button id="connectWalletBtn" onclick="connectWallet()" class="btn-neon px-4 py-2 text-xs md:text-sm font-bold rounded flex items-center gap-2">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="walletText">CONNECT WALLET</span>
+        </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex flex-col items-center justify-start pt-12 md:pt-20 px-4 relative z-10">
+
+        <!-- Hero Section -->
+        <div class="text-center max-w-4xl mx-auto mb-16 animate-float">
+            <h1 class="text-4xl md:text-7xl font-bold mb-4 font-mono">
+                <span class="text-white drop-shadow-md">WELCOME TO </span>
+                <span class="text-neon block md:inline">E-TRADE</span>
+            </h1>
+            <p class="text-green-300 text-lg md:text-xl tracking-wide font-light mb-2 drop-shadow-sm">
+                LEARN. EARN. EVOLVE.
+            </p>
+            <div class="inline-block border border-green-500/50 bg-black/60 backdrop-blur px-4 py-1 rounded-full text-xs text-green-400 mb-8">
+                SYSTEM STATUS: <span class="font-bold text-neon">ONLINE</span> | LAUNCH: <span class="text-white">FEB 28, 2026</span>
+            </div>
+            
+            <div class="p-6 border-l-4 border-neon bg-black/70 max-w-2xl mx-auto text-left backdrop-blur-md rounded-r-lg">
+                <p class="text-gray-300 italic mb-2">"Your Security is the main priority."</p>
+                <p class="text-sm text-gray-400">
+                    You are not just trading; you are learning. For beginners, utilize our <strong class="text-neon">Free Tutorials</strong> and <strong class="text-neon">A.I. Auto-Trading</strong> bots. Or explore the Web4 ecosystem on your own.
+                </p>
+            </div>
+        </div>
+
+        <!-- Claim Token CTA (Centered & Prominent) -->
+        <div class="w-full flex justify-center mb-20">
+            <div class="relative group">
+                <!-- Outer glow effect -->
+                <div class="absolute -inset-1 bg-gradient-to-r from-green-600 to-green-400 rounded-lg blur opacity-40 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
+                <button onclick="redirectToClaim()" class="relative w-64 md:w-80 py-4 px-6 bg-black border border-neon rounded-lg leading-none flex items-center justify-center space-x-4 shadow-[0_0_20px_rgba(0,255,0,0.3)]">
+                    <span class="text-neon font-bold text-xl tracking-widest group-hover:text-white transition duration-200">CLAIM TOKEN</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-neon group-hover:text-white transform group-hover:translate-x-1 transition duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- VIP Benefits Section -->
+        <div class="w-full max-w-6xl mx-auto mb-20">
+            <h2 class="text-2xl md:text-3xl text-center text-white font-mono mb-10 border-b border-green-900/50 pb-4 inline-block w-full">
+                <span class="text-neon">VIP USER</span> PROTOCOLS
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-4">
+                <!-- Benefit 1: Zero Fee -->
+                <div class="vip-card p-6 rounded-xl flex flex-col items-center text-center">
+                    <div class="w-12 h-12 mb-4 text-neon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">ZERO FEE</h3>
+                    <p class="text-gray-400 text-sm">Execute trades with 0% commission. Keep your profits.</p>
+                </div>
+
+                <!-- Benefit 2: Liquidation Free -->
+                <div class="vip-card p-6 rounded-xl flex flex-col items-center text-center">
+                    <div class="w-12 h-12 mb-4 text-neon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">LIQUIDATION FREE</h3>
+                    <p class="text-gray-400 text-sm">Advanced protection against market volatility.</p>
+                </div>
+
+                <!-- Benefit 3: 80% Cashback -->
+                <div class="vip-card p-6 rounded-xl flex flex-col items-center text-center">
+                    <div class="w-12 h-12 mb-4 text-neon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">80% CASHBACK</h3>
+                    <p class="text-gray-400 text-sm">Monthly cashback rewards directly to your wallet.</p>
+                </div>
+
+                <!-- Benefit 4: Surprise Rewards -->
+                <div class="vip-card p-6 rounded-xl flex flex-col items-center text-center">
+                    <div class="w-12 h-12 mb-4 text-neon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">SURPRISE REWARDS</h3>
+                    <p class="text-gray-400 text-sm">Exclusive NFT drops and token bonuses.</p>
+                </div>
+
+                <!-- Benefit 5: 15% APY -->
+                <div class="vip-card p-6 rounded-xl flex flex-col items-center text-center md:col-span-2 lg:col-span-1">
+                    <div class="w-12 h-12 mb-4 text-neon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">15% APY</h3>
+                    <p class="text-gray-400 text-sm">Yearly 15% Annual Rewards on held assets.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-green-900/30 bg-black/80 backdrop-blur-md py-8 text-center text-sm text-gray-500 font-mono relative z-10">
+        <p class="mb-2">CRYPTINITY WEB4 ECOSYSTEM</p>
+        <p>&copy; 2026 E-TRADE. All Rights Reserved.</p>
+    </footer>
+
+    <!-- Notification Toast (Hidden by default) -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-black border border-neon text-neon px-6 py-4 rounded shadow-lg transform translate-y-36 transition-transform duration-300 flex items-center z-50">
+        <div class="mr-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+        </div>
+        <div>
+            <h4 class="font-bold text-sm">System Update</h4>
+            <p id="toastMessage" class="text-xs text-white">Operation Successful.</p>
+        </div>
+    </div>
+
+    <script>
+        // Start intro sequence on load
+        window.onload = function() {
+            const introScreen = document.getElementById('intro-screen');
+            // Make the intro screen visible and start the fade-out after the flash-in completes
+            introScreen.style.opacity = 1;
+            introScreen.style.visibility = 'visible';
+            introScreen.classList.add('animate-fade-out');
+
+            // Hide the screen completely after the animation finishes (3 seconds total)
+            setTimeout(() => {
+                introScreen.style.display = 'none';
+                // Trigger auto-connect sequence after intro
+                autoConnectWallet();
+            }, 3000);
+        };
+
+        // Redirect Function
+        function redirectToClaim() {
+            window.location.href = "https://cryptinity.github.io/Sci-fi-Cryptinity-Web4/";
+        }
+
+        // Wallet Connection Logic
+        const connectBtn = document.getElementById('connectWalletBtn');
+        const walletText = document.getElementById('walletText');
+        const statusDot = document.getElementById('statusDot');
+
+        // Helper to shorten address
+        const shortenAddress = (addr) => addr.slice(0, 4) + '...' + addr.slice(-4);
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.innerText = message;
+            toast.classList.remove('translate-y-36');
+            setTimeout(() => {
+                toast.classList.add('translate-y-36');
+            }, 3000);
+        }
+
+        // Connect Function
+        async function connectWallet() {
+            // Check for Solana (Phantom)
+            if (window.solana && window.solana.isPhantom) {
+                try {
+                    const response = await window.solana.connect();
+                    const pubKey = response.publicKey.toString();
+                    updateUI(pubKey, 'SOL');
+                    localStorage.setItem('walletConnected', 'phantom');
+                    return;
+                } catch (err) {
+                    console.error("Phantom User rejected request", err);
+                }
+            } 
+            
+            // Check for Ethereum (Metamask)
+            if (window.ethereum) {
+                try {
+                    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    updateUI(accounts[0], 'ETH');
+                    localStorage.setItem('walletConnected', 'metamask');
+                } catch (error) {
+                    console.error("User rejected Metamask connection", error);
+                    showToast("Connection rejected.");
+                }
+            } else {
+                // No wallet found
+                showToast("No Web3 Wallet (Metamask/Phantom) detected. Opening Metamask site.");
+                window.open('https://metamask.io/', '_blank');
+            }
+        }
+
+        function updateUI(address, type) {
+            walletText.innerText = `${type}: ${shortenAddress(address)}`;
+            statusDot.classList.add('connected');
+            connectBtn.classList.remove('btn-neon');
+            connectBtn.classList.add('bg-green-900/30', 'text-neon', 'border-neon');
+            showToast(`Connected to ${type} Network`);
+        }
+
+        // Auto Connect Logic
+        async function autoConnectWallet() {
+            const savedWallet = localStorage.getItem('walletConnected');
+            
+            if (savedWallet === 'phantom' && window.solana && window.solana.isPhantom) {
+                try {
+                    // eager connect for Phantom
+                    const response = await window.solana.connect({ onlyIfTrusted: true });
+                    updateUI(response.publicKey.toString(), 'SOL');
+                } catch (e) {
+                    // Silently fail if not trusted yet
+                }
+            } else if (savedWallet === 'metamask' && window.ethereum) {
+                try {
+                    const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                    if (accounts.length > 0) {
+                        updateUI(accounts[0], 'ETH');
+                    }
+                } catch (e) {
+                    // Silently fail
+                }
+            }
+        }
+    </script>
+</body>
+</html>
